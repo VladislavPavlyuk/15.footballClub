@@ -1,7 +1,6 @@
 import { Club, Action } from './types';
 
-// reducer — это функция, которая описывает как должно 
-// изменяться состояние в ответ на некоторое действие.
+// Функция, которая изменяет список клубов в зависимости от действия
 export function clubsReducer(state: Club[], action: Action): Club[] {
   switch (action.type) {
     case 'ADD_CLUB':

@@ -1,27 +1,39 @@
 import { useEffect, useReducer } from 'react';
 import Swal from 'sweetalert2';
 import { clubsReducer } from './reducer';
-import { loadClubs, saveClubs } from './storage';
+import { filterReducer } from './filterReducer';
+import { loadClubs, saveClubs, loadFilters, saveFilters } from './storage';
 import { ClubForm } from '../components/ClubForm';
 import { ClubList } from '../components/ClubList';
+import { FilterPanel } from '../components/FilterPanel';
 
 export default function App() {
-
-  // useReducer — это React-хук для управления сложным состоянием 
-  // через reducer, альтернатива useState.
-  // dispatch — это функция, которая отправляет действие (action) 
-  // в reducer, чтобы изменить состояние.
-  // useReducer срабатывает один раз до первого рендеринга!
+  // Загружаем клубы из LocalStorage при запуске приложения
   const [clubs, dispatch] = useReducer( 
     clubsReducer,
     [],
     () => loadClubs() 
-);
- // В данном случае useEffect вызывается при каждом изменении хранилища
+  );
+
+  // Загружаем фильтры из LocalStorage
+  const [filters, filterDispatch] = useReducer(
+    filterReducer,
+    { country: '', city: '', sortBy: 'none' },
+    () => {
+      const loadedClubs = loadClubs();
+      return loadFilters(loadedClubs);
+    }
+  );
+
+  // Сохраняем клубы в LocalStorage при каждом изменении
   useEffect(() => {
     saveClubs(clubs);
   }, [clubs]);
 
+  // Сохраняем фильтры в LocalStorage при каждом изменении
+  useEffect(() => {
+    saveFilters(filters);
+  }, [filters]);
 
   return (
     <div className="app">
@@ -30,8 +42,10 @@ export default function App() {
         dispatch({ type: 'ADD_CLUB', payload: club });
         Swal.fire('Добавлено', 'Клуб добавлен', 'success');
       }} />
+      <FilterPanel filters={filters} dispatch={filterDispatch} clubs={clubs} />
       <ClubList
         clubs={clubs}
+        filters={filters}
         onUpdate={club => {
           dispatch({ type: 'UPDATE_CLUB', payload: club });
           Swal.fire('Обновлено', 'Клуб обновлён', 'success');
